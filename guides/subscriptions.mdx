@@ -1,0 +1,136 @@
+---
+title: "Subscriptions"
+description: "React to state changes with subscribe()"
+---
+
+The `subscribe()` method registers a listener function that is called every time the state changes. It returns an unsubscribe function you can call to remove the listener.
+
+---
+
+## subscribe(listener)
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+const tt = timeTravel<number>(0);
+
+const unsubscribe = tt.subscribe((state) => {
+  console.log("State changed:", state);
+});
+
+tt.add(1);   // logs "State changed: 1"
+tt.undo();   // logs "State changed: 0"
+tt.redo();   // logs "State changed: 1"
+
+unsubscribe();
+
+tt.add(2);   // no log — listener has been removed
+```
+
+The listener receives the new current value as its only argument. It fires after the state has already been updated.
+
+---
+
+## When listeners fire
+
+A listener fires on every operation that changes the present state:
+
+| Operation | Fires listener? |
+|-----------|----------------|
+| `add(value)` | Yes |
+| `addMany(values)` | Yes (once, after all values are applied) |
+| `undo()` | Yes, if there was a past state |
+| `redo()` | Yes, if there was a future state |
+| `go(n)` | Yes, if the jump was in bounds |
+| `reset()` | Yes |
+| `get()` | No |
+| `getHistory()` | No |
+
+<Note>
+  `addMany()` fires the listener exactly once regardless of how many values were added. The listener receives only the final present value.
+</Note>
+
+---
+
+## Unsubscribing
+
+`subscribe()` returns an unsubscribe function. Call it when you no longer need the listener to avoid stale callbacks and memory leaks.
+
+```typescript
+const tt = timeTravel<string>("initial");
+
+const unsubscribe = tt.subscribe((state) => {
+  console.log(state);
+});
+
+tt.add("a"); // logs "a"
+
+unsubscribe(); // stop listening
+
+tt.add("b"); // no log
+```
+
+When the last subscriber is removed, the internal subscriber set is cleared entirely. Re-subscribing later is safe.
+
+---
+
+## Multiple listeners
+
+You can register more than one listener on the same instance. Each listener is called in registration order.
+
+```typescript
+const tt = timeTravel<number>(0);
+
+const unsubA = tt.subscribe((state) => console.log("A:", state));
+const unsubB = tt.subscribe((state) => console.log("B:", state));
+
+tt.add(1);
+// logs "A: 1"
+// logs "B: 1"
+
+unsubA();
+
+tt.add(2);
+// logs "B: 2"
+```
+
+---
+
+## Cleanup patterns
+
+In long-lived environments (Node.js servers, singleton stores), always clean up subscriptions when the listener is no longer needed.
+
+```typescript
+// Store the unsubscribe function and call it on teardown
+const tt = timeTravel<number>(0);
+
+function startWatching() {
+  const unsubscribe = tt.subscribe((state) => {
+    syncToServer(state);
+  });
+
+  return unsubscribe; // caller is responsible for cleanup
+}
+
+const stop = startWatching();
+
+// Later, when done:
+stop();
+```
+
+<Tip>
+  If you are using React, you do not need `subscribe()` directly. The `useTimeTravel` hook handles subscription and unsubscription automatically via `useSyncExternalStore`. See [React hook](/guides/react-hook) for details.
+</Tip>
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="React hook" icon="atom" href="/guides/react-hook">
+    Reactive state in React without manual subscribe/unsubscribe.
+  </Card>
+  <Card title="Core usage" icon="code" href="/guides/core-usage">
+    All core methods: add, undo, redo, reset, and more.
+  </Card>
+</CardGroup>

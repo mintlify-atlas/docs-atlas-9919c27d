@@ -1,0 +1,187 @@
+---
+title: "TypeScript"
+description: "Type inference, generics, and exported TypeScript types"
+---
+
+`@biswaviraj/time-travel` is written in TypeScript and ships full type definitions. The generic parameter `T` flows through every method and property, giving you end-to-end type safety for any state shape.
+
+---
+
+## Type inference
+
+TypeScript infers `T` from the initial value you pass to `timeTravel()`. You rarely need to write the type explicitly.
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+const tt = timeTravel(0);       // TimeTravel<number>
+const tt = timeTravel("hello"); // TimeTravel<string>
+const tt = timeTravel([1, 2]);  // TimeTravel<number[]>
+```
+
+---
+
+## Explicit generics
+
+Pass `T` explicitly when the initial value does not fully represent the type — for example, when working with a union type or a custom interface.
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+type User = { id: number; name: string };
+
+const tt = timeTravel<User>({ id: 1, name: "Alice" });
+// tt.add({ id: 2, name: "Bob" })  ✓
+// tt.add({ id: 2 })               ✗ — TypeScript error: missing 'name'
+```
+
+```typescript
+type Status = "idle" | "loading" | "error" | "success";
+
+const tt = timeTravel<Status>("idle");
+// tt.add("loading")  ✓
+// tt.add("pending")  ✗ — TypeScript error: not assignable to Status
+```
+
+---
+
+## The `TimeTravel<T>` interface
+
+The full interface exported from the package:
+
+```typescript
+export type TimeTravel<T> = {
+  /** Returns the current value. */
+  get(): T;
+
+  /** Adds a new state. Clears the redo stack. */
+  add(value: T): void;
+
+  /**
+   * Adds multiple states at once. Last element becomes the current value.
+   * Empty array is a no-op.
+   */
+  addMany(values: T[]): void;
+
+  /** Moves back one step. Returns the new value, or undefined if nothing to undo. */
+  undo(): T | undefined;
+
+  /** Moves forward one step. Returns the new value, or undefined if nothing to redo. */
+  redo(): T | undefined;
+
+  /**
+   * Jumps n steps through history. Negative = back, positive = forward.
+   * Returns undefined if out of bounds.
+   */
+  go(n: number): T | undefined;
+
+  /** Returns to the initial value and clears all history. */
+  reset(): void;
+
+  /** Whether there are past states to undo to. */
+  readonly canUndo: boolean;
+
+  /** Whether there are future states to redo to. */
+  readonly canRedo: boolean;
+
+  /** Number of steps available in each direction. */
+  readonly size: { past: number; future: number };
+
+  /** Returns a read-only snapshot of the full history state. */
+  getHistory(): Readonly<{ past: T[]; present: T; future: T[] }>;
+
+  /**
+   * Registers a listener that fires on any state change.
+   * Returns an unsubscribe function.
+   */
+  subscribe(listener: (state: T) => void): () => void;
+};
+```
+
+---
+
+## TimeTravelOptions
+
+The options object accepted as the second argument to `timeTravel()`:
+
+```typescript
+export type TimeTravelOptions = {
+  /** Max number of past/future states to keep. Defaults to 10. */
+  limit?: number;
+};
+```
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+import type { TimeTravelOptions } from "@biswaviraj/time-travel";
+
+const options: TimeTravelOptions = { limit: 50 };
+const tt = timeTravel<number>(0, options);
+```
+
+---
+
+## UseTimeTravel\<T\>
+
+The React hook returns a `UseTimeTravel<T>`, which extends `TimeTravel<T>` with one additional reactive property:
+
+```typescript
+export type UseTimeTravel<T> = TimeTravel<T> & {
+  /** Reactive current value. Triggers re-render on change. */
+  readonly state: T;
+};
+```
+
+Import it from the React entry point:
+
+```typescript
+import type { UseTimeTravel } from "@biswaviraj/time-travel/react";
+```
+
+Use it to type a function that accepts a hook return value:
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+import type { UseTimeTravel } from "@biswaviraj/time-travel/react";
+
+function renderControls(tt: UseTimeTravel<number>) {
+  return tt.canUndo ? tt.undo() : undefined;
+}
+
+function Counter() {
+  const tt = useTimeTravel(0);
+  renderControls(tt);
+  // ...
+}
+```
+
+---
+
+## Using TimeTravel\<T\> as a prop or parameter type
+
+You can use `TimeTravel<T>` directly to type function parameters or component props:
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+import type { TimeTravel } from "@biswaviraj/time-travel";
+
+function applyChange(tt: TimeTravel<number>, value: number): void {
+  tt.add(value);
+}
+
+const tt = timeTravel<number>(0);
+applyChange(tt, 42);
+```
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Core usage" icon="code" href="/guides/core-usage">
+    All core methods with examples.
+  </Card>
+  <Card title="React hook" icon="atom" href="/guides/react-hook">
+    The UseTimeTravel hook and its reactive state property.
+  </Card>
+</CardGroup>

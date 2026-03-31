@@ -1,97 +1,95 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Time Travel"
+description: "A lightweight TypeScript library for undo/redo state management with time-travel navigation, batch operations, subscriptions, and a React hook."
 ---
 
-## Setting up
+Time Travel is a zero-dependency TypeScript library that makes undo/redo simple. Track any state — primitives, objects, or arrays — and navigate freely through its history.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="bolt" href="/quickstart">
+    Get undo/redo working in your project in under 2 minutes
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Installation" icon="box-open" href="/installation">
+    Install via npm, pnpm, or yarn
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="API Reference" icon="code" href="/reference/api">
+    Full reference for all methods and properties
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="React Hook" icon="atom" href="/guides/react-hook">
+    Use `useTimeTravel` for reactive undo/redo in React
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What you can do
 
-Everything you need to create world-class documentation.
+<CardGroup cols={2}>
+  <Card title="Undo &amp; Redo" icon="rotate-left">
+    Step backward and forward through any state history with `undo()` and `redo()`
+  </Card>
+  <Card title="Jump N steps" icon="forward-step">
+    Navigate multiple steps at once with `go(n)` — positive for forward, negative for back
+  </Card>
+  <Card title="Batch operations" icon="layer-group">
+    Add multiple states at once using `addMany()` — the last element becomes the current state
+  </Card>
+  <Card title="Subscribe to changes" icon="bell">
+    Register listeners with `subscribe()` to react to every state change
+  </Card>
+  <Card title="Inspect history" icon="clock-rotate-left">
+    Read the full `{ past, present, future }` snapshot at any time with `getHistory()`
+  </Card>
+  <Card title="React integration" icon="atom">
+    Drop-in `useTimeTravel` hook triggers re-renders automatically on state changes
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+## Get started in seconds
 
-## Need inspiration?
+<Steps>
+  <Step title="Install the package">
+    ```bash
+    npm install @biswaviraj/time-travel
+    ```
+  </Step>
+  <Step title="Create a time travel instance">
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+    const tt = timeTravel<number>(0);
+    ```
+  </Step>
+  <Step title="Add states and navigate history">
+    ```typescript
+    tt.add(1);
+    tt.add(2);
+    tt.add(3);
+
+    tt.get();   // 3
+    tt.undo();  // returns 2
+    tt.undo();  // returns 1
+    tt.redo();  // returns 2
+    ```
+  </Step>
+  <Step title="Use the React hook (optional)">
+    ```typescript
+    import { useTimeTravel } from "@biswaviraj/time-travel/react";
+
+    function Counter() {
+      const { state, add, undo, redo, canUndo, canRedo } = useTimeTravel(0);
+
+      return (
+        <div>
+          <p>Count: {state}</p>
+          <button onClick={() => add(state + 1)}>Increment</button>
+          <button onClick={undo} disabled={!canUndo}>Undo</button>
+          <button onClick={redo} disabled={!canRedo}>Redo</button>
+        </div>
+      );
+    }
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Time Travel works with any state shape — numbers, strings, objects, arrays. The generic parameter `T` ensures full type safety throughout.
+</Tip>

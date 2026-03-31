@@ -1,0 +1,128 @@
+---
+title: "React API Reference"
+description: "Complete reference for the useTimeTravel React hook — parameters, return type, and usage examples."
+---
+
+## `useTimeTravel(initialValue, options?)`
+
+A React hook that provides reactive undo/redo state management. Wraps the core `timeTravel` instance in a `useRef` so the instance is stable across renders, and connects it to React's rendering cycle via `useSyncExternalStore`.
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+```
+
+<Note>
+  Requires React 18 or later. The hook uses `useSyncExternalStore`, which was
+  introduced in React 18.
+</Note>
+
+### Parameters
+
+<ParamField path="initialValue" type="T" required>
+  The initial state value. Passed directly to the underlying `timeTravel()`
+  factory on first render. Changing this value on subsequent renders has no
+  effect — the instance is created once.
+</ParamField>
+
+<ParamField path="options" type="TimeTravelOptions">
+  Optional configuration, e.g. `{ limit: 20 }`. See
+  [Configuration Options](/reference/options) for details. Like `initialValue`,
+  options are only applied at mount time.
+</ParamField>
+
+### Return type: `UseTimeTravel<T>`
+
+`UseTimeTravel<T>` extends `TimeTravel<T>` with one additional property:
+
+<ResponseField name="state" type="T">
+  The reactive current value. Reading `state` subscribes the component to
+  changes — any call to `add`, `addMany`, `undo`, `redo`, `go`, or `reset` will
+  trigger a re-render with the updated value.
+</ResponseField>
+
+The hook also returns all methods and properties from the core `TimeTravel<T>` interface:
+
+| Member | Type | Description |
+|---|---|---|
+| `get()` | `() => T` | Returns the current value |
+| `add(value)` | `(value: T) => void` | Adds a new state, clears redo stack |
+| `addMany(values)` | `(values: T[]) => void` | Batch-adds states, last becomes present |
+| `undo()` | `() => T \| undefined` | Moves back one step |
+| `redo()` | `() => T \| undefined` | Moves forward one step |
+| `go(n)` | `(n: number) => T \| undefined` | Jumps n steps (negative = back) |
+| `reset()` | `() => void` | Returns to initial value, clears history |
+| `getHistory()` | `() => Readonly<{ past: T[], present: T, future: T[] }>` | Read-only history snapshot |
+| `subscribe(fn)` | `(fn: (state: T) => void) => () => void` | Registers a change listener |
+| `canUndo` | `boolean` | Whether past states exist |
+| `canRedo` | `boolean` | Whether future states exist |
+| `size` | `{ past: number, future: number }` | Steps available in each direction |
+
+See the [core API reference](/reference/api) for full documentation of each method and property.
+
+---
+
+## Example
+
+A complete counter component using all common hook members:
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+
+function Counter() {
+  const { state, add, undo, redo, canUndo, canRedo } = useTimeTravel(0);
+
+  return (
+    <div>
+      <p>Count: {state}</p>
+      <button onClick={() => add(state + 1)}>Increment</button>
+      <button onClick={() => undo()} disabled={!canUndo}>Undo</button>
+      <button onClick={() => redo()} disabled={!canRedo}>Redo</button>
+    </div>
+  );
+}
+```
+
+### With a history limit
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+
+function Editor() {
+  const { state, add, undo, canUndo, size } = useTimeTravel("", { limit: 20 });
+
+  return (
+    <div>
+      <textarea
+        value={state}
+        onChange={(e) => add(e.target.value)}
+      />
+      <button onClick={() => undo()} disabled={!canUndo}>
+        Undo ({size.past} steps available)
+      </button>
+    </div>
+  );
+}
+```
+
+---
+
+## Implementation notes
+
+**Stable instance across renders.** The `timeTravel` instance is created once on mount and stored in a `useRef`. Changing `initialValue` or `options` after mount does not create a new instance. This means the instance reference returned by the hook is the same object on every render.
+
+**React 18 concurrent mode safe.** `state` is read via `useSyncExternalStore`, which guarantees a consistent snapshot during concurrent rendering and avoids tearing.
+
+**`state` vs `get()`.** Use `state` in your JSX — it is the reactive value that triggers re-renders. `get()` returns the same value synchronously but does not participate in React's rendering cycle.
+
+---
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Core API" icon="code" href="/reference/api">
+    Full reference for all methods and properties on `TimeTravel<T>`.
+  </Card>
+  <Card title="Configuration options" icon="sliders" href="/reference/options">
+    `TimeTravelOptions` fields, defaults, and edge-case behavior.
+  </Card>
+</CardGroup>

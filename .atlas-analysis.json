@@ -1,0 +1,68 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "Time Travel",
+  "projectDescription": "A lightweight TypeScript library for undo/redo state management with time-travel navigation, batch operations, subscriptions, and a React hook.",
+  "theme": "luma",
+  "primaryColor": "#848c8e",
+  "lightColor": "#11161e",
+  "darkColor": "#cfd0d2",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "installation", "quickstart"]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/core-usage",
+              "guides/react-hook",
+              "guides/history-navigation",
+              "guides/subscriptions",
+              "guides/typescript"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/api",
+              "reference/react-api",
+              "reference/options",
+              "reference/changelog"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Undo/redo with return values",
+    "Jump N steps with go(n)",
+    "Batch add with addMany()",
+    "History introspection via getHistory()",
+    "Opt-in reactivity with subscribe()",
+    "Configurable history limit",
+    "Zero dependencies, fully typed TypeScript",
+    "React hook useTimeTravel for reactive undo/redo"
+  ],
+  "publicApiSurface": [
+    "timeTravel<T>(initialValue, options?)",
+    "TimeTravel<T>.get()",
+    "TimeTravel<T>.add(value)",
+    "TimeTravel<T>.addMany(values)",
+    "TimeTravel<T>.undo()",
+    "TimeTravel<T>.redo()",
+    "TimeTravel<T>.go(n)",
+    "TimeTravel<T>.reset()",
+    "TimeTravel<T>.getHistory()",
+    "TimeTravel<T>.subscribe(listener)",
+    "TimeTravel<T>.canUndo",
+    "TimeTravel<T>.canRedo",
+    "TimeTravel<T>.size",
+    "useTimeTravel<T>(initialValue, options?)",
+    "UseTimeTravel<T>.state"
+  ]
+}

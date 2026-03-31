@@ -1,0 +1,69 @@
+---
+title: "Changelog"
+description: "Version history and release notes for @biswaviraj/time-travel."
+---
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/), and this project adheres to
+[Semantic Versioning](https://semver.org/).
+
+---
+
+## 3.1.0 — 2026-03-29
+
+### Added
+
+- `useTimeTravel` React hook, importable from `@biswaviraj/time-travel/react`
+- React 18+ support via `useSyncExternalStore`
+
+---
+
+## 3.0.0 — 2026-03-28
+
+<Warning>
+  This is a major release with breaking changes. Review the list below before
+  upgrading from v2.x.
+
+  - **`add()` no longer accepts arrays.** Use `addMany()` for batch operations.
+  - **The constructor no longer accepts arrays.** Pass a single initial value.
+  - **`undo()` and `redo()` now return `T | undefined`** instead of `void`. Code
+    that discards the return value continues to work, but callers that expected
+    `void` should update their types.
+  - **Return type now includes property getters** (`canUndo`, `canRedo`, `size`).
+    These are new additions to `TimeTravel<T>` and are not backward compatible if
+    you were providing a custom implementation of the interface.
+</Warning>
+
+### Added
+
+- `addMany(values)` — batch-add multiple states; the last element becomes the present
+- `go(n)` — jump forward or backward by N steps in a single call
+- `reset()` — return to the initial value and clear all history
+- `canUndo` / `canRedo` — boolean property getters for undo/redo availability
+- `size` — property getter returning `{ past, future }` entry counts
+- `getHistory()` — read-only snapshot of the full `{ past, present, future }` state
+- `subscribe(listener)` — opt-in reactivity; listeners fire on every state change
+- Test suite with [vitest](https://vitest.dev/)
+
+### Changed
+
+- Source moved from root `index.ts` to `src/index.ts`
+- Build target updated to ES2020
+
+---
+
+## 2.0.5 — 2024-08-11
+
+### Changed
+
+- Added comments to source code
+- Updated GitHub repository link
+
+---
+
+## 2.0.4 — 2024-08-10
+
+### Changed
+
+- Updated package bundle size in readme
+- Added badge to readme

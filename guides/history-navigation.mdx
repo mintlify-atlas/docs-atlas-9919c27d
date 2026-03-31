@@ -1,0 +1,164 @@
+---
+title: "History navigation"
+description: "Jump through history with go(n), inspect state with getHistory(), canUndo, canRedo, and size"
+---
+
+Beyond single-step `undo()` and `redo()`, the `timeTravel` API provides tools to jump multiple steps at once, inspect the full history stack, and check what navigation is available.
+
+---
+
+## go(n)
+
+`go(n)` jumps `n` steps through history in a single call:
+
+- **Negative `n`** — moves backward (into the past)
+- **Positive `n`** — moves forward (into the future)
+- **Zero** — returns the current state, no change
+- **Out of bounds** — returns `undefined` and leaves state unchanged
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+const tt = timeTravel<string>("a");
+tt.add("b");
+tt.add("c");
+tt.add("d");
+
+// Current state: "d"
+// Past: ["a", "b", "c"]
+
+tt.go(-2);   // returns "b" — jumped back 2 steps
+tt.go(1);    // returns "c" — jumped forward 1 step
+tt.go(-99);  // returns undefined — out of bounds, state unchanged
+```
+
+<Warning>
+  When `go(n)` is out of bounds, the state is left unchanged. Always check the return value if you need to confirm the jump succeeded.
+</Warning>
+
+### go(0)
+
+Passing `0` is a no-op that returns the current value without modifying history.
+
+```typescript
+const tt = timeTravel<number>(42);
+tt.go(0); // returns 42 — no change
+```
+
+---
+
+## getHistory()
+
+Returns a read-only snapshot of the full history stack as `{ past, present, future }`. The arrays are shallow copies — modifying them does not affect the internal state.
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+const tt = timeTravel<number>(0);
+tt.add(1);
+tt.add(2);
+tt.undo();
+
+tt.getHistory();
+// { past: [0], present: 1, future: [2] }
+```
+
+Use `getHistory()` to display history to a user, serialize session state, or debug navigation issues.
+
+<Note>
+  `getHistory()` returns copies of the internal arrays. Mutating the returned `past` or `future` arrays has no effect on the instance.
+</Note>
+
+---
+
+## canUndo
+
+A boolean property that is `true` when there is at least one past state to undo to. Use it to disable undo controls when no history is available.
+
+```typescript
+const tt = timeTravel<number>(0);
+
+tt.canUndo; // false — nothing in the past yet
+
+tt.add(1);
+tt.canUndo; // true
+
+tt.undo();
+tt.canUndo; // false — back to the initial state
+```
+
+---
+
+## canRedo
+
+A boolean property that is `true` when there is at least one future state to redo to. The redo stack is populated by `undo()` and `go(n)` with negative `n`. It is cleared whenever `add()` or `addMany()` is called.
+
+```typescript
+const tt = timeTravel<number>(0);
+tt.add(1);
+tt.add(2);
+
+tt.canRedo; // false — no redo stack yet
+
+tt.undo();
+tt.canRedo; // true
+
+tt.add(99); // clears the redo stack
+tt.canRedo; // false
+```
+
+---
+
+## size
+
+The `size` property returns the number of steps available in each direction as `{ past: number, future: number }`.
+
+```typescript
+const tt = timeTravel<number>(0);
+
+tt.addMany([1, 2, 3, 4, 5]);
+tt.size; // { past: 5, future: 0 }
+
+tt.go(-2);
+tt.size; // { past: 3, future: 2 }
+
+tt.reset();
+tt.size; // { past: 0, future: 0 }
+```
+
+`size.past` equals `canUndo` — it is `> 0` whenever `canUndo` is `true`. The same applies to `size.future` and `canRedo`.
+
+---
+
+## Checking bounds before navigating
+
+Combine `size` and `canUndo`/`canRedo` to build navigation controls that reflect exactly what is available:
+
+```typescript
+const tt = timeTravel<string>("v1");
+tt.add("v2");
+tt.add("v3");
+tt.add("v4");
+
+// Jump back as far as possible
+const result = tt.go(-tt.size.past);
+tt.get(); // "v1"
+
+// Check before jumping
+if (tt.canRedo) {
+  tt.go(2); // safe — we know at least 2 steps exist if size.future >= 2
+}
+```
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Core usage" icon="code" href="/guides/core-usage">
+    add, addMany, undo, redo, reset, and get.
+  </Card>
+  <Card title="Subscriptions" icon="bell" href="/guides/subscriptions">
+    Listen for state changes with subscribe().
+  </Card>
+</CardGroup>

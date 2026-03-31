@@ -1,0 +1,108 @@
+---
+title: "Configuration Options"
+description: "All configuration options accepted by timeTravel() and useTimeTravel(), with defaults and edge-case behavior."
+---
+
+## `TimeTravelOptions`
+
+An optional object passed as the second argument to `timeTravel()` or `useTimeTravel()`.
+
+```typescript
+type TimeTravelOptions = {
+  limit?: number;
+};
+```
+
+---
+
+## Options
+
+<ParamField path="limit" type="number" default="10">
+  Maximum number of past states and future states to retain in each direction.
+  When the past stack exceeds this limit, the oldest entry is dropped. The same
+  cap applies to the future stack during redo operations.
+
+  Must be a positive integer. Any value that is not a positive integer (including
+  `0`, negative numbers, floats, and `NaN`) falls back silently to `10`.
+</ParamField>
+
+<Warning>
+  Setting `limit` to `0`, a negative number, a non-integer, or any non-numeric
+  value causes the library to fall back to the default of `10`. No error is
+  thrown.
+</Warning>
+
+---
+
+## Defaults
+
+| Option | Type | Default | Valid range |
+|---|---|---|---|
+| `limit` | `number` | `10` | Positive integers (`>= 1`) |
+
+---
+
+## Examples
+
+### Default limit (10 states)
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+// No options — limit defaults to 10
+const tt = timeTravel(0);
+```
+
+### Custom limit
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+// Keep up to 50 past states and 50 future states
+const tt = timeTravel("initial", { limit: 50 });
+```
+
+### With the React hook
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+
+function Editor() {
+  const { state, add, undo } = useTimeTravel(0, { limit: 20 });
+  // ...
+}
+```
+
+---
+
+## Eviction behavior
+
+When a state is added and the past stack already holds `limit` entries, the oldest entry (index `0`) is removed before the new entry is pushed. This keeps memory usage bounded.
+
+The same cap is enforced on the future stack during `undo` and `redo` operations.
+
+```typescript
+const tt = timeTravel(0, { limit: 3 });
+
+tt.add(1);
+tt.add(2);
+tt.add(3);
+tt.add(4); // past is now [1, 2, 3] — entry `0` was evicted
+
+tt.size; // { past: 3, future: 0 }
+```
+
+`addMany` applies the same trimming: after all values are pushed, the past stack is trimmed to `limit` from the front if it exceeds the cap.
+
+---
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Core API" icon="code" href="/reference/api">
+    Full reference for `timeTravel()` and all its methods.
+  </Card>
+  <Card title="React API" icon="react" href="/reference/react-api">
+    `useTimeTravel` hook reference, including how options are applied at mount.
+  </Card>
+</CardGroup>

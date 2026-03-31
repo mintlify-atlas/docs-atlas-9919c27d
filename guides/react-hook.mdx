@@ -1,0 +1,121 @@
+---
+title: "React hook"
+description: "Using useTimeTravel for reactive undo/redo in React components"
+---
+
+The `useTimeTravel` hook wraps the core `timeTravel` instance and integrates with React's rendering model. It exposes all the same methods and properties as the core API, plus a reactive `state` property that automatically triggers a re-render whenever the state changes.
+
+<Info>
+  `useTimeTravel` requires React 18 or later. It uses `useSyncExternalStore` internally to subscribe to history changes.
+</Info>
+
+## Installation and import
+
+```bash
+npm install @biswaviraj/time-travel
+```
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+```
+
+The hook lives on a separate export path (`/react`) so the core package has zero React dependencies.
+
+---
+
+## Basic usage
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+
+function Counter() {
+  const { state, add, undo, redo, canUndo, canRedo } = useTimeTravel(0);
+
+  return (
+    <div>
+      <p>Count: {state}</p>
+      <button onClick={() => add(state + 1)}>Increment</button>
+      <button onClick={() => undo()} disabled={!canUndo}>Undo</button>
+      <button onClick={() => redo()} disabled={!canRedo}>Redo</button>
+    </div>
+  );
+}
+```
+
+---
+
+## The `state` property
+
+`state` is the reactive counterpart to `get()`. Reading `tt.get()` returns the current value without causing a re-render. Reading `state` subscribes the component to changes and re-renders whenever the value updates.
+
+| Property | Reactive | Description |
+|----------|----------|-------------|
+| `state` | Yes | Triggers re-render on every state change |
+| `get()` | No | Returns the current value, no re-render |
+
+Use `state` in JSX. Use `get()` inside event handlers or callbacks where you need the current value without triggering rendering.
+
+---
+
+## Options
+
+Pass a `TimeTravelOptions` object as the second argument to control the history limit.
+
+```typescript
+function Editor() {
+  const { state, add, undo, canUndo } = useTimeTravel("", { limit: 50 });
+
+  return (
+    <div>
+      <textarea
+        value={state}
+        onChange={(e) => add(e.target.value)}
+      />
+      <button onClick={() => undo()} disabled={!canUndo}>
+        Undo
+      </button>
+    </div>
+  );
+}
+```
+
+The `limit` option (default: `10`) sets the maximum number of past and future states retained in memory. Oldest entries are dropped when the limit is reached.
+
+---
+
+## Full API
+
+`useTimeTravel` returns all core methods and properties plus `state`:
+
+| Name | Type | Description |
+|------|------|-------------|
+| `state` | `T` | Reactive current value. Triggers re-render on change. |
+| `get()` | `() => T` | Returns the current value without triggering a re-render. |
+| `add(value)` | `(value: T) => void` | Adds a new state and clears the redo stack. |
+| `addMany(values)` | `(values: T[]) => void` | Batch-adds states. Last element becomes current. |
+| `undo()` | `() => T \| undefined` | Moves back one step. Returns the new value. |
+| `redo()` | `() => T \| undefined` | Moves forward one step. Returns the new value. |
+| `go(n)` | `(n: number) => T \| undefined` | Jumps `n` steps (negative = back, positive = forward). |
+| `reset()` | `() => void` | Returns to the initial value and clears all history. |
+| `canUndo` | `boolean` | Whether there are past states to undo to. |
+| `canRedo` | `boolean` | Whether there are future states to redo to. |
+| `size` | `{ past: number; future: number }` | Number of steps available in each direction. |
+| `getHistory()` | `() => Readonly<{ past, present, future }>` | Returns a read-only snapshot of the full history stack. |
+| `subscribe(fn)` | `(listener) => () => void` | Registers a change listener. Returns an unsubscribe function. |
+
+<Tip>
+  You do not need to call `subscribe()` manually in React components. The hook handles subscription internally via `useSyncExternalStore`.
+</Tip>
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Core usage" icon="code" href="/guides/core-usage">
+    Learn add, addMany, undo, redo, reset, and get outside of React.
+  </Card>
+  <Card title="TypeScript" icon="file-code" href="/guides/typescript">
+    The `UseTimeTravel<T>` type and generic inference.
+  </Card>
+</CardGroup>

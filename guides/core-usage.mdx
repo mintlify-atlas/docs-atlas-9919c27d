@@ -1,0 +1,207 @@
+---
+title: "Core usage"
+description: "Using add, addMany, undo, redo, reset, and get with any state type"
+---
+
+The `timeTravel` factory function creates an instance that tracks state through a history stack. It works with any JavaScript or TypeScript value — numbers, strings, objects, arrays, or custom types.
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+const tt = timeTravel<number>(0, { limit: 20 });
+```
+
+The optional `limit` option (default: `10`) controls how many past and future states are retained. When the limit is reached, the oldest entry is dropped to make room.
+
+---
+
+## get()
+
+Returns the current state without modifying history.
+
+```typescript
+const tt = timeTravel<number>(0);
+tt.add(1);
+tt.add(2);
+
+tt.get(); // 2
+```
+
+---
+
+## add()
+
+Pushes a new state onto the history stack. The previous present moves to `past`, the new value becomes `present`, and the `future` (redo) stack is cleared.
+
+```typescript
+const tt = timeTravel<number>(0);
+
+tt.add(1);
+tt.add(2);
+tt.add(3);
+
+tt.get(); // 3
+```
+
+<Note>
+  Calling `add()` always clears the redo stack. Any future states are discarded when you record a new state.
+</Note>
+
+---
+
+## addMany()
+
+Adds multiple states in a single call. The last element becomes the current value. Every intermediate value is pushed onto the past stack. An empty array is a no-op.
+
+```typescript
+const tt = timeTravel<number>(0);
+
+tt.addMany([1, 2, 3, 4, 5]);
+
+tt.get();  // 5
+tt.size;   // { past: 5, future: 0 }
+```
+
+This is useful when replaying a sequence of changes without triggering a separate state transition for each one.
+
+---
+
+## undo()
+
+Moves back one step. The current present moves to `future`, and the top of `past` becomes the new present. Returns the new current value, or `undefined` if there is nothing to undo.
+
+```typescript
+const tt = timeTravel<number>(0);
+tt.add(1);
+tt.add(2);
+tt.add(3);
+
+tt.undo(); // returns 2
+tt.undo(); // returns 1
+tt.undo(); // returns 0
+tt.undo(); // returns undefined — nothing left to undo
+```
+
+---
+
+## redo()
+
+Moves forward one step. The current present moves to `past`, and the top of `future` becomes the new present. Returns the new current value, or `undefined` if there is nothing to redo.
+
+```typescript
+const tt = timeTravel<number>(0);
+tt.add(1);
+tt.add(2);
+
+tt.undo(); // returns 1
+tt.undo(); // returns 0
+
+tt.redo(); // returns 1
+tt.redo(); // returns 2
+tt.redo(); // returns undefined — nothing left to redo
+```
+
+---
+
+## reset()
+
+Returns the instance to its initial value and clears both the past and future stacks entirely.
+
+```typescript
+const tt = timeTravel<number>(0);
+tt.add(1);
+tt.add(2);
+
+tt.reset();
+
+tt.get();    // 0
+tt.canUndo;  // false
+tt.canRedo;  // false
+```
+
+---
+
+## Examples by state type
+
+<Tabs>
+  <Tab title="Number">
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
+
+    const tt = timeTravel<number>(0);
+
+    tt.add(1);
+    tt.add(2);
+    tt.add(3);
+
+    tt.get();    // 3
+    tt.undo();   // returns 2
+    tt.undo();   // returns 1
+    tt.redo();   // returns 2
+
+    tt.canUndo;  // true
+    tt.canRedo;  // true
+    tt.size;     // { past: 1, future: 1 }
+    ```
+  </Tab>
+  <Tab title="String">
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
+
+    const tt = timeTravel<string>("hello", { limit: 20 });
+
+    tt.add("world");
+    tt.get(); // "world"
+
+    tt.undo(); // returns "hello"
+    tt.redo(); // returns "world"
+    ```
+  </Tab>
+  <Tab title="Object">
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
+
+    type User = { id: number; name: string };
+
+    const tt = timeTravel<User>({ id: 1, name: "Alice" });
+
+    tt.add({ id: 2, name: "Bob" });
+    tt.add({ id: 3, name: "Charlie" });
+
+    tt.get();    // { id: 3, name: "Charlie" }
+    tt.undo();   // returns { id: 2, name: "Bob" }
+    ```
+  </Tab>
+  <Tab title="Array">
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
+
+    const tt = timeTravel<number[]>([1, 2, 3]);
+
+    tt.add([4, 5, 6]);
+    tt.get(); // [4, 5, 6]
+
+    tt.undo();
+    tt.get(); // [1, 2, 3]
+    ```
+  </Tab>
+</Tabs>
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="History navigation" icon="forward-step" href="/guides/history-navigation">
+    Jump multiple steps with `go(n)` and inspect the full history stack.
+  </Card>
+  <Card title="Subscriptions" icon="bell" href="/guides/subscriptions">
+    React to state changes with `subscribe()`.
+  </Card>
+  <Card title="React hook" icon="atom" href="/guides/react-hook">
+    Use `useTimeTravel` for reactive undo/redo in React components.
+  </Card>
+  <Card title="TypeScript" icon="file-code" href="/guides/typescript">
+    Type inference, generics, and exported TypeScript types.
+  </Card>
+</CardGroup>

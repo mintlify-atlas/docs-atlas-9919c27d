@@ -1,0 +1,78 @@
+---
+title: "Installation"
+description: "Install @biswaviraj/time-travel with your preferred package manager."
+---
+
+## Requirements
+
+- **Node.js** `>=20.19.0`
+- **React** `>=18` — only required if you use the `useTimeTravel` hook
+
+## Install the package
+
+<CodeGroup>
+
+```bash npm
+npm install @biswaviraj/time-travel
+```
+
+```bash pnpm
+pnpm add @biswaviraj/time-travel
+```
+
+```bash yarn
+yarn add @biswaviraj/time-travel
+```
+
+</CodeGroup>
+
+<Note>
+  React is a **peer dependency** and is **optional**. You only need it if you import from `@biswaviraj/time-travel/react`. The core library has zero runtime dependencies.
+</Note>
+
+## Import paths
+
+The package exposes two entry points.
+
+### Core library
+
+Use this in any JavaScript or TypeScript project — no framework required.
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+```
+
+### React hook
+
+Use this in React 18+ components. Import from the `/react` subpath.
+
+```typescript
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+```
+
+<Info>
+  The two entry points are independent. Importing from `@biswaviraj/time-travel` does not pull in any React code.
+</Info>
+
+## CDN usage
+
+You can load the library directly in a browser without a bundler using [unpkg](https://unpkg.com) or [jsDelivr](https://www.jsdelivr.com). Both point to the IIFE build at `./dist/index.iife.js`.
+
+```html
+<!-- unpkg -->
+<script src="https://unpkg.com/@biswaviraj/time-travel/dist/index.iife.js"></script>
+
+<!-- jsDelivr -->
+<script src="https://cdn.jsdelivr.net/npm/@biswaviraj/time-travel/dist/index.iife.js"></script>
+```
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Get undo/redo working in your project in minutes.
+  </Card>
+  <Card title="Introduction" icon="book-open" href="/introduction">
+    Learn how Time Travel works and explore all features.
+  </Card>
+</CardGroup>

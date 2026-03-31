@@ -1,80 +1,118 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get undo/redo working in your project in minutes."
 ---
 
-## Get started in three steps
+This guide walks you through creating a `timeTravel` instance, recording state, and navigating history.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
+  <Step title="Install the package">
+    Install `@biswaviraj/time-travel` with your preferred package manager.
 
-### Step 1: Set up your local environment
+    <CodeGroup>
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash npm
+    npm install @biswaviraj/time-travel
+    ```
 
-### Step 2: Deploy your changes
+    ```bash pnpm
+    pnpm add @biswaviraj/time-travel
+    ```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+    ```bash yarn
+    yarn add @biswaviraj/time-travel
+    ```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+    </CodeGroup>
+  </Step>
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+  <Step title="Create a time travel instance">
+    Import `timeTravel` and call it with an initial value. The generic parameter `T` is inferred automatically.
 
-### Step 3: Go live
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    const tt = timeTravel<number>(0);
+    ```
 
-## Next steps
+    You can also pass options. `limit` controls how many past and future states are kept (default: `10`).
 
-Now that you have your docs running, explore these key features:
+    ```typescript
+    const tt = timeTravel<number>(0, { limit: 20 });
+    ```
+  </Step>
+
+  <Step title="Add states">
+    Call `add()` to record a new state. The previous present moves to the past stack and the redo stack is cleared.
+
+    ```typescript
+    tt.add(1);
+    tt.add(2);
+    tt.add(3);
+
+    tt.get(); // 3
+    ```
+  </Step>
+
+  <Step title="Navigate with undo and redo">
+    `undo()` moves back one step and returns the new current value. `redo()` moves forward. Both return `undefined` if there is nothing to undo or redo.
+
+    ```typescript
+    tt.undo();  // returns 2
+    tt.undo();  // returns 1
+    tt.redo();  // returns 2
+    ```
+
+    To jump multiple steps at once, use `go(n)`. Pass a negative number to go back, positive to go forward. It returns `undefined` if the jump is out of bounds and leaves the state unchanged.
+
+    ```typescript
+    // After the two undos above: present=1, past=[0], future=[3,2]
+    tt.go(1);   // returns 2 (jump forward 1 step)
+    tt.go(-1);  // returns 1 (jump back 1 step)
+    tt.go(-99); // returns undefined — state is unchanged
+    ```
+  </Step>
+
+  <Step title="Check canUndo, canRedo, and size">
+    Use `canUndo` and `canRedo` to guard navigation controls. Use `size` to inspect how many steps are available in each direction.
+
+    ```typescript
+    import { timeTravel } from "@biswaviraj/time-travel";
+
+    const tt = timeTravel<number>(0);
+
+    tt.add(1);
+    tt.add(2);
+    tt.add(3);
+
+    tt.get();    // 3
+    tt.undo();   // returns 2
+    tt.undo();   // returns 1
+    tt.redo();   // returns 2
+
+    tt.canUndo;  // true
+    tt.canRedo;  // true
+    tt.size;     // { past: 1, future: 1 }
+    ```
+  </Step>
+</Steps>
+
+<Tip>
+  Call `getHistory()` at any point to see the full `{ past, present, future }` snapshot. This is useful for debugging or rendering a visual history list.
+
+  ```typescript
+  tt.getHistory();
+  // { past: [0, 1], present: 2, future: [3] }
+  ```
+</Tip>
+
+## What's next
 
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Core usage" icon="code" href="/guides/core-usage">
+    Explore all methods in depth: `addMany`, `go`, `reset`, `subscribe`, and `getHistory`.
+  </Card>
+  <Card title="React hook" icon="atom" href="/guides/react-hook">
+    Use `useTimeTravel` to add reactive undo/redo to any React 18+ component.
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

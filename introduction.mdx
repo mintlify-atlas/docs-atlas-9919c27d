@@ -1,0 +1,102 @@
+---
+title: "Introduction"
+description: "Time Travel is a zero-dependency TypeScript library for undo/redo state management. It tracks any state through a history stack of past, present, and future values."
+---
+
+Time Travel gives you a simple, fully-typed API to record state changes and navigate freely through them. It works with any JavaScript or TypeScript project — no framework required — and includes an optional React hook for reactive components.
+
+## How it works
+
+Every `timeTravel` instance maintains a history stack with three parts:
+
+- **past** — states that have been undone or superseded
+- **present** — the current state
+- **future** — states available to redo
+
+Calling `add()` pushes the current state onto the past stack and sets the new value as present. `undo()` moves the present to the future and restores the previous past state. `redo()` reverses that. `go(n)` lets you jump multiple steps in either direction at once.
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="Undo & Redo" icon="rotate-left">
+    Step backward and forward through history with `undo()` and `redo()`, each returning the new current value.
+  </Card>
+  <Card title="Jump N steps" icon="forward-step">
+    Navigate multiple steps at once with `go(n)` — negative for back, positive for forward.
+  </Card>
+  <Card title="Batch operations" icon="layer-group">
+    Add multiple states in one call with `addMany()`. The last element becomes the current state.
+  </Card>
+  <Card title="Subscribe to changes" icon="bell">
+    Register listeners with `subscribe()` to react to every state change. Returns an unsubscribe function.
+  </Card>
+  <Card title="Inspect history" icon="clock-rotate-left">
+    Read the full `{ past, present, future }` snapshot at any time with `getHistory()`.
+  </Card>
+  <Card title="Configurable limit" icon="sliders">
+    Control memory usage with `options.limit` (default: 10). Oldest entries are dropped when the limit is reached.
+  </Card>
+  <Card title="Zero dependencies" icon="box">
+    No runtime dependencies. Fully typed with TypeScript generics for any state shape.
+  </Card>
+  <Card title="React hook" icon="atom">
+    `useTimeTravel` triggers re-renders automatically. Import from the separate `react` export path.
+  </Card>
+</CardGroup>
+
+## Two export paths
+
+The package ships two separate entry points so you only import what you need.
+
+| Import | What you get |
+|--------|--------------|
+| `@biswaviraj/time-travel` | Core `timeTravel` factory function |
+| `@biswaviraj/time-travel/react` | `useTimeTravel` React hook (requires React 18+) |
+
+```typescript
+// Core — works anywhere
+import { timeTravel } from "@biswaviraj/time-travel";
+
+// React hook — for React 18+ components
+import { useTimeTravel } from "@biswaviraj/time-travel/react";
+```
+
+## A quick look at the API
+
+```typescript
+import { timeTravel } from "@biswaviraj/time-travel";
+
+const tt = timeTravel<number>(0);
+
+tt.add(1);
+tt.add(2);
+tt.add(3);
+
+tt.get();    // 3
+tt.undo();   // returns 2
+tt.undo();   // returns 1
+tt.redo();   // returns 2
+
+tt.canUndo;  // true
+tt.canRedo;  // true
+tt.size;     // { past: 1, future: 1 }
+```
+
+<Tip>
+  The generic parameter `T` is inferred from the initial value, so `timeTravel(0)` gives you a `TimeTravel<number>` automatically. You can also pass it explicitly: `timeTravel<User>({ id: 1, name: "Alice" })`.
+</Tip>
+
+## Version
+
+The current stable release is **v3.1.0**, which added the `useTimeTravel` React hook. See the [changelog](/reference/changelog) for full history.
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="box-open" href="/installation">
+    Install the package with npm, pnpm, or yarn.
+  </Card>
+  <Card title="Quickstart" icon="bolt" href="/quickstart">
+    Get undo/redo working in your project in minutes.
+  </Card>
+</CardGroup>
